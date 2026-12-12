@@ -2,7 +2,7 @@ import { json, fail, required, supabase, getUser, hmacHex, safeEqual, applyCaptu
 
 export async function onRequestPost({ request, env }) {
   try {
-    required(env, ["RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "SUPABASE_URL", "SUPABASE_SECRET_KEY"]);
+    required(env, ["RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SECRET_KEY"]);
     const user = await getUser(request, env);
     if (!user?.id) return fail("Please sign in again.", 401);
     const body = await request.json();
