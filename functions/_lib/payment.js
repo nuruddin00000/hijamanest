@@ -19,7 +19,7 @@ async function getUser(request, env) {
   const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
   if (!token) return null;
   const response = await fetch(env.SUPABASE_URL.replace(/\/$/, "") + "/auth/v1/user", {
-    headers: { apikey: env.SUPABASE_SECRET_KEY, authorization: "Bearer " + token }
+    headers: { apikey: env.SUPABASE_ANON_KEY, authorization: "Bearer " + token }
   });
   if (!response.ok) return null;
   return response.json();
