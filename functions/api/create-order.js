@@ -14,7 +14,7 @@ export async function onRequestPost({ request, env }) {
       "&select=id,user_id,booking_status,cups_used,cup_rate,advance_amount,paid_amount&limit=1");
     const booking = rows?.[0];
     if (!booking) return fail("Booking not found.", 404);
-    if (booking.booking_status === "cancelled") return fail("This booking is cancelled.", 409);
+    if (!["confirmed", "completed"].includes(booking.booking_status)) return fail("Payment is available only after HijamaNest confirms the appointment.", 409);
     const paid = Number(booking.paid_amount || 0);
     let amount;
     if (purpose === "advance") {
