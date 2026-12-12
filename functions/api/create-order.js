@@ -7,7 +7,8 @@ export async function onRequestPost({ request, env }) {
     if (!user?.id) return fail("Please sign in to continue.", 401);
     const body = await request.json();
     const bookingId = String(body.booking_id || "");
-    const purpose = body.purpose === "balance" ? "balance" : "advance";
+    const purpose = body.purpose;
+    if (purpose !== "advance" && purpose !== "balance") return fail("Invalid payment purpose.");
     if (!/^[0-9a-f-]{36}$/i.test(bookingId)) return fail("Invalid booking.");
     const rows = await supabase(env,
       "bookings?id=eq." + encodeURIComponent(bookingId) + "&user_id=eq." + encodeURIComponent(user.id) +
@@ -16,11 +17,13 @@ export async function onRequestPost({ request, env }) {
     if (!booking) return fail("Booking not found.", 404);
     if (!["confirmed", "completed"].includes(booking.booking_status)) return fail("Payment is available only after HijamaNest confirms the appointment.", 409);
     const paid = Number(booking.paid_amount || 0);
+    const advanceAmount = Number(booking.advance_amount || 100);
     let amount;
     if (purpose === "advance") {
-      amount = Math.max(0, Number(booking.advance_amount || 100) - paid);
-      if (paid >= Number(booking.advance_amount || 100)) return fail("Advance has already been paid.", 409);
+      amount = Math.max(0, advanceAmount - paid);
+      if (paid >= advanceAmount) return fail("Advance has already been paid.", 409);
     } else {
+      if (paid < advanceAmount) return fail("Please pay the ₹100 advance first. Balance payment opens after the advance is verified.", 409);
       const cups = Number(booking.cups_used || 0), rate = Number(booking.cup_rate ?? 70);
       if (!Number.isInteger(cups) || cups < 1 || cups > 100 || !Number.isFinite(rate) || rate < 0)
         return fail("The admin must first record 1–100 cups for this bill.", 409);
