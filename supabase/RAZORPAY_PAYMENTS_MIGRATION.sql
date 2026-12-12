@@ -19,6 +19,7 @@ alter table public.payment_transactions enable row level security;
 alter table public.payment_transactions force row level security;
 revoke all on public.payment_transactions from anon, authenticated, public;
 grant select on public.payment_transactions to authenticated;
+grant select, insert, update on public.payment_transactions to service_role;
 drop policy if exists payment_transactions_owner_read on public.payment_transactions;
 create policy payment_transactions_owner_read on public.payment_transactions for select to authenticated
 using (user_id = (select auth.uid()) or (auth.jwt()->'app_metadata'->>'role') = 'admin');
