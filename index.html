@@ -126,8 +126,8 @@ async function loadCustomerBills(userId){
         if(advanceDue>0){const payAdvance=document.createElement('button');payAdvance.type='button';payAdvance.className='btn';payAdvance.style.margin='6px 8px 6px 0';payAdvance.textContent='Pay ₹'+advanceDue.toFixed(2)+' advance securely';payAdvance.addEventListener('click',()=>startRazorpayPayment(b.id,'advance',payAdvance));card.appendChild(payAdvance);}
         if(paid>=advance&&cups>0&&due>0){const payBalance=document.createElement('button');payBalance.type='button';payBalance.className='btn';payBalance.style.margin='6px 8px 6px 0';payBalance.textContent='Pay ₹'+due.toFixed(2)+' balance securely';payBalance.addEventListener('click',()=>startRazorpayPayment(b.id,'balance',payBalance));card.appendChild(payBalance);}
         if(cups>0&&due===0)card.innerHTML+='<p class="status">No treatment balance due. Thank you.</p>';
-        if(cups===0)card.innerHTML+='<p class="muted">Your final bill will appear after HijamaNest records the cup count.</p>';
-        else if(paid<advance&&due>0)card.innerHTML+='<p class="muted">Pay and verify the advance first. The balance payment button will appear afterwards.</p>';
+        if(cups===0)card.insertAdjacentHTML('beforeend','<p class="muted">Your final bill will appear after HijamaNest records the cup count.</p>');
+        else if(paid<advance&&due>0)card.insertAdjacentHTML('beforeend','<p class="muted">Pay and verify the advance first. The balance payment button will appear afterwards.</p>');
       }else{
         card.innerHTML+='<p class="muted">Your request is awaiting confirmation. Secure advance payment will be available after HijamaNest confirms the appointment.</p>';
       }
