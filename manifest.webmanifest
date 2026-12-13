@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "HijamaNest",
+  "short_name": "HijamaNest",
+  "description": "HijamaNest appointment booking and customer portal.",
+  "lang": "en-IN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f6f0",
+  "theme_color": "#103f34",
+  "icons": [
+    {
+      "src": "/icons/hijamanest.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
