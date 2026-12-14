@@ -173,7 +173,19 @@ async function loadCustomerBills(userId){
           card.appendChild(timerRow);
           const timer=timerRow.querySelector('.hn-cancel-countdown');
           const cancelBtn=document.createElement('button');cancelBtn.type='button';cancelBtn.className='btn';cancelBtn.style.cssText='margin:6px 8px 6px 0;background:#fff;border:1px solid #b42318;color:#b42318';cancelBtn.textContent='Cancel booking';
-          cancelBtn.addEventListener('click',()=>alert('Cancellation and automatic refund are being set up. Your booking has not been cancelled and no refund has been issued yet.'));
+          cancelBtn.addEventListener('click',async()=>{
+            if(!confirm('Cancel this booking and request a ₹'+advance.toFixed(2)+' refund to your original payment method?'))return;
+            const original=cancelBtn.textContent;cancelBtn.disabled=true;cancelBtn.textContent='Processing refund…';
+            try{
+              const {data:{session},error:sessionError}=await sb.auth.getSession();
+              if(sessionError||!session)throw new Error('Please sign in again.');
+              const response=await fetch('/api/cancel-booking',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({booking_id:b.id})});
+              const result=await response.json();
+              if(!response.ok||!result.cancelled)throw new Error(result.error||'Cancellation could not be completed.');
+              alert('Booking cancelled. Razorpay refund of ₹'+Number(result.amount).toFixed(2)+' has been initiated. Refund ID: '+result.refund_id+'. Bank credit timing depends on your payment provider.');
+              await loadCustomerBills(userId);
+            }catch(err){alert(err.message||'Cancellation failed. Please contact HijamaNest.');cancelBtn.disabled=false;cancelBtn.textContent=original;}
+          });
           card.appendChild(cancelBtn);
           const updateCountdown=()=>{
             const ms=deadline.getTime()-Date.now();
