@@ -218,4 +218,57 @@ window.addEventListener('appinstalled', () => {
 });
 </script>
 
+<style>
+#hnNotifyPrompt{position:fixed;inset:0;z-index:99999;background:rgba(5,25,20,.62);display:none;align-items:center;justify-content:center;padding:20px}
+#hnNotifyPrompt .hn-notify-card{width:min(100%,390px);background:#f7f6f0;color:#20332e;border-radius:22px;padding:26px 22px;text-align:center;box-shadow:0 20px 70px rgba(0,0,0,.25)}
+#hnNotifyPrompt .hn-notify-icon{width:62px;height:62px;margin:0 auto 14px;border-radius:18px;background:#103f34;color:#fff;display:grid;place-items:center;font-size:30px}
+#hnNotifyPrompt h2{margin:0 0 8px;font-size:21px}
+#hnNotifyPrompt p{margin:0 0 18px;color:#61716b;font-size:14px;line-height:1.5}
+#hnNotifyPrompt button{width:100%;border:0;border-radius:12px;padding:13px 16px;background:#103f34;color:white;font-weight:700;font-size:15px;cursor:pointer}
+#hnNotifyPrompt .hn-later{margin-top:10px;background:transparent;color:#52645d}
+</style>
+<div id="hnNotifyPrompt" role="dialog" aria-modal="true" aria-labelledby="hnNotifyTitle">
+ <div class="hn-notify-card">
+  <div class="hn-notify-icon" aria-hidden="true">♧</div>
+  <h2 id="hnNotifyTitle">Stay Updated with HijamaNest</h2>
+  <p>Allow notifications for appointment updates, cancellation deadline reminders and important payment alerts. Your browser will ask for permission.</p>
+  <button id="hnEnableNotifications" type="button">Enable Notifications</button>
+  <button id="hnLaterNotifications" class="hn-later" type="button">Not now</button>
+ </div>
+</div>
+<script>
+(function(){
+ const promptBox=document.getElementById('hnNotifyPrompt');
+ const enable=document.getElementById('hnEnableNotifications');
+ const later=document.getElementById('hnLaterNotifications');
+ if(!promptBox||!enable||!later)return;
+ const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ function hide(){promptBox.style.display='none';}
+ function showIfNeeded(){
+  if(!('Notification' in window)){return;}
+  if(Notification.permission==='granted'||Notification.permission==='denied')return;
+  if(localStorage.getItem('hn_notification_prompt_choice'))return;
+  promptBox.style.display='flex';
+ }
+ enable.addEventListener('click',async function(){
+  enable.disabled=true;enable.textContent='Requesting permission…';
+  try{
+   const permission=await Notification.requestPermission();
+   localStorage.setItem('hn_notification_prompt_choice',permission==='granted'?'granted':'declined');
+   if(permission==='granted'){
+    if('serviceWorker' in navigator){
+     const reg=await navigator.serviceWorker.ready;
+     if(reg.active){reg.active.postMessage({type:'HIJAMANEST_NOTIFICATION_PERMISSION_GRANTED'});}
+    }
+    if(navigator.vibrate)navigator.vibrate([100,60,100]);
+    enable.textContent='Notifications enabled';
+   }else{enable.textContent='Permission not enabled';}
+  }catch(e){enable.textContent='Could not enable notifications';}
+  setTimeout(hide,900);
+ });
+ later.addEventListener('click',function(){localStorage.setItem('hn_notification_prompt_choice','later');hide();});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(showIfNeeded,700));
+ else setTimeout(showIfNeeded,700);
+})();
+</script>
 </body></html>
