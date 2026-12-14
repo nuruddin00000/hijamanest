@@ -35,7 +35,8 @@ begin
   if not found then raise exception 'Booking not found'; end if;
   amount := t.amount_paise::numeric / 100.0;
   update public.bookings set paid_amount = coalesce(paid_amount,0) + amount,
-    payment_status = 'verified', payment_reference = p_payment_id, paid_at = now()
+    payment_status = 'verified', payment_reference = p_payment_id, paid_at = now(),
+    advance_paid_at = case when t.purpose = 'advance' then coalesce(advance_paid_at, now()) else advance_paid_at end
     where id = t.booking_id;
   update public.payment_transactions set status = 'paid', razorpay_payment_id = p_payment_id, paid_at = now() where id = t.id;
   return jsonb_build_object('ok', true, 'duplicate', false, 'booking_id', t.booking_id);
