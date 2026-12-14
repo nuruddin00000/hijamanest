@@ -168,10 +168,21 @@ async function loadCustomerBills(userId){
       else if(b.booking_status==='confirmed' && b.payment_status==='verified' && paid>0 && b.advance_paid_at){
         const paidAt=new Date(b.advance_paid_at),deadline=new Date(paidAt.getTime()+24*60*60*1000),remaining=deadline.getTime()-Date.now();
         if(remaining>0){
-          card.insertAdjacentHTML('beforeend','<p class="muted" style="margin:8px 0">You can request cancellation within 24 hours of successful payment. Cancellation closes after this deadline.</p>');
+          const timerRow=document.createElement('p');timerRow.className='muted';timerRow.style.margin='8px 0';
+          timerRow.innerHTML='Cancellation available for: <strong class="hn-cancel-countdown" aria-live="off"></strong>';
+          card.appendChild(timerRow);
+          const timer=timerRow.querySelector('.hn-cancel-countdown');
           const cancelBtn=document.createElement('button');cancelBtn.type='button';cancelBtn.className='btn';cancelBtn.style.cssText='margin:6px 8px 6px 0;background:#fff;border:1px solid #b42318;color:#b42318';cancelBtn.textContent='Cancel booking';
           cancelBtn.addEventListener('click',()=>alert('Cancellation and automatic refund are being set up. Your booking has not been cancelled and no refund has been issued yet.'));
           card.appendChild(cancelBtn);
+          const updateCountdown=()=>{
+            const ms=deadline.getTime()-Date.now();
+            if(ms<=0){timer.textContent='00:00:00';cancelBtn.disabled=true;cancelBtn.style.opacity='.5';cancelBtn.style.cursor='not-allowed';cancelBtn.textContent='Cancellation period ended';timerRow.insertAdjacentHTML('afterend','<p class="muted" style="margin:8px 0">The 24-hour cancellation period has ended. Online cancellation is no longer available.</p>');clearInterval(countdownInterval);return;}
+            const hours=Math.floor(ms/3600000),minutes=Math.floor((ms%3600000)/60000),seconds=Math.floor((ms%60000)/1000);
+            timer.textContent=[hours,minutes,seconds].map(v=>String(v).padStart(2,'0')).join(':');
+          };
+          updateCountdown();
+          const countdownInterval=setInterval(updateCountdown,1000);
         }else{
           card.insertAdjacentHTML('beforeend','<p class="muted" style="margin:8px 0">The 24-hour cancellation period has ended. Online cancellation is no longer available.</p>');
         }
