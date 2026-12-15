@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hijamanest-pwa-v2';
+const CACHE_NAME = 'hijamanest-pwa-v3';
 const APP_SHELL = ['/', '/manifest.webmanifest', '/icons/hijamanest.svg', '/push.js'];
 self.addEventListener('install', event => {
 event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
@@ -31,7 +31,7 @@ icon: '/icons/hijamanest.svg',
 badge: '/icons/hijamanest.svg',
 vibrate: [300, 100, 300, 100, 500],
 tag: data.tag || 'hijamanest-cancellation',
-renotify: true,
+renotify: true, silent: false, requireInteraction: true,
 data: { url: data.url || 'https://hijamanest.pages.dev/' }
 };
 event.waitUntil(self.registration.showNotification(title, options));
