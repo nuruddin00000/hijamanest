@@ -46,7 +46,7 @@ if (event.data && event.data.type === "HIJAMANEST_PUSH_RESUBSCRIBED") trySubscri
 });
 }
 trySubscribe();
-if (new URLSearchParams(location.search).get("push_test") === "1") {
+if (new URLSearchParams(location.search).get("push_test") === "1" || window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) {
 var button = document.createElement("button");
 button.textContent = "Test vibration notification";
 button.style.cssText = "position:fixed;left:16px;right:16px;bottom:16px;z-index:99999;padding:16px;border:0;border-radius:14px;background:#0f766e;color:#fff;font-size:17px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.35)";
