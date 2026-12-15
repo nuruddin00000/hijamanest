@@ -17,7 +17,7 @@ if (typeof sb === "undefined") return null;
 var sessionResult = await sb.auth.getSession();
 var session = sessionResult && sessionResult.data && sessionResult.data.session;
 if (!session) return null;
-var registration = await navigator.serviceWorker.ready;
+var registration = await navigator.serviceWorker.ready; try { await registration.update(); } catch (e) {} if (registration.installing || registration.waiting) await new Promise(function (resolve) { setTimeout(resolve, 1500); });
 var subscription = await registration.pushManager.getSubscription();
 if (!subscription) {
 var response = await fetch(FN + "?action=public-key");
