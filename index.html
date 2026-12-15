@@ -227,7 +227,7 @@ showAdminRoute();
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(err => console.warn('App offline setup unavailable:', err));
+    (function(){var hnHadController=!!navigator.serviceWorker.controller;var hnReloading=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!hnHadController||hnReloading)return;hnReloading=true;location.reload();});return navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(reg){function hnCheck(){reg.update().catch(function(){});}hnCheck();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')hnCheck();});setInterval(hnCheck,60000);return reg;});})().catch(err => console.warn('App offline setup unavailable:', err));
   });
 }
 let hijamaInstallPrompt = null;
