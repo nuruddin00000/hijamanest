@@ -35,7 +35,7 @@ if (typeof sb !== "undefined" && sb.auth && sb.auth.onAuthStateChange) {
 sb.auth.onAuthStateChange(function () { setTimeout(trySubscribe, 0); });
 }
 document.addEventListener("click", function (event) {
-if (event.target.closest && event.target.closest("#hnNotifyEnableBtn")) {
+if (event.target.closest && event.target.closest("#hnEnableNotifications")) {
 setTimeout(trySubscribe, 800);
 setTimeout(trySubscribe, 2500);
 }
