@@ -227,7 +227,7 @@ showAdminRoute();
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(err => console.warn('App offline setup unavailable:', err));
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(err => console.warn('App offline setup unavailable:', err));
   });
 }
 let hijamaInstallPrompt = null;
