@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hijamanest-pwa-v7';
+const CACHE_NAME = 'hijamanest-pwa-v8';
 const APP_SHELL = ['/', '/manifest.webmanifest', '/icons/hijamanest.svg', '/push.js'];
 self.addEventListener('install', event => {
 self.skipWaiting();
@@ -47,16 +47,16 @@ badge: '/icons/hijamanest.svg',
 vibrate: [300, 100, 300, 100, 500],
 tag: data.tag || 'hijamanest-cancellation',
 renotify: true, silent: false, requireInteraction: true,
-data: { url: data.url || 'https://hijamanest.pages.dev/' }
+data: { url: data.url || 'https://hijamanest.in/' }
 };
 event.waitUntil(self.registration.showNotification(title, options));
 });
 self.addEventListener('notificationclick', event => {
 event.notification.close();
-const target = (event.notification.data && event.notification.data.url) || 'https://hijamanest.pages.dev/';
+const target = (event.notification.data && event.notification.data.url) || 'https://hijamanest.in/';
 event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(windowClients => {
 for (const client of windowClients) {
-if (client.url.startsWith('https://hijamanest.pages.dev') && 'focus' in client) return client.focus();
+if ((client.url.startsWith('https://hijamanest.in') || client.url.startsWith('https://hijamanest.pages.dev')) && 'focus' in client) return client.focus();
 }
 return clients.openWindow(target);
 }));
