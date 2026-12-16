@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://hijamanest.pages.dev/sitemap.xml
+Sitemap: https://hijamanest.in/sitemap.xml
