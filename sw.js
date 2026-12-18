@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hijamanest-pwa-v9';
+const CACHE_NAME = 'hijamanest-pwa-v10';
 const APP_SHELL = ['/', '/manifest.webmanifest', '/icons/hijamanest.svg', '/push.js'];
 self.addEventListener('install', event => {
 self.skipWaiting();
